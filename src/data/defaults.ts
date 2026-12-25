@@ -33,7 +33,101 @@ export const EL_SALVADOR_DEPARTMENTS: string[] = [
   'Usulután',
 ];
 
+export const NEW_UPLOADED_PRODUCTS: Product[] = [
+  {
+    id: 'prod-metapan-1',
+    name: 'Vestidos típicos bordados de niña',
+    category: 'Textiles',
+    price: 15,
+    stock: 3,
+    active: true,
+    description:
+      'Vestidos típicos bordados "El Salvador" con encaje y detalles florales en colores amarillo, azul y blanco. (Borrador: edita precio, tallas y stock en Admin).',
+    materials: 'Tela fresca de algodón, encaje y bordado',
+    dimensions: 'Editar tallas disponibles',
+    imageUrl: '/assets/aistudio/image_f6ad04ed.png',
+    imageFocus: 'center',
+    createdAt: '2026-12-25T12:37:01.000Z',
+  },
+  {
+    id: 'prod-metapan-2',
+    name: 'Tazas de barro pintadas a mano',
+    category: 'Cerámica',
+    price: 5,
+    stock: 6,
+    active: true,
+    description:
+      'Tazas y pocillos de cerámica artesanal pintados a mano en relieve con diseños en azul, celeste, naranja y rosado. (Borrador: edita precio y stock en Admin).',
+    materials: 'Barro horneado y pintura artesanal',
+    dimensions: 'Editar capacidad / medidas',
+    imageUrl: '/assets/aistudio/image_e7711e41.png',
+    imageFocus: 'center',
+    createdAt: '2026-12-25T12:37:02.000Z',
+  },
+  {
+    id: 'prod-metapan-3',
+    name: 'Vestido negro bordado de girasoles',
+    category: 'Textiles',
+    price: 25,
+    stock: 2,
+    active: true,
+    description:
+      'Vestido típico negro con bordado de girasoles y leyenda "El Salvador" en el escote y ruedo. (Borrador: edita precio, tallas y stock en Admin).',
+    materials: 'Tela de algodón con bordado artesanal',
+    dimensions: 'Editar tallas disponibles',
+    imageUrl: '/assets/aistudio/image_30af8333.png',
+    imageFocus: 'top',
+    createdAt: '2026-12-25T12:37:03.000Z',
+  },
+  {
+    id: 'prod-metapan-4',
+    name: 'Llaveros artesanales de tamal',
+    category: 'Recuerdos',
+    price: 2.5,
+    stock: 10,
+    active: true,
+    description:
+      'Llaveros típicos salvadoreños en miniatura con forma de tamal envuelto y amarrado a mano. (Borrador: edita precio y stock en Admin).',
+    materials: 'Pasta moldeada, pintura brillante, amarre y argolla metálica',
+    dimensions: 'Editar medida aproximada',
+    imageUrl: '/assets/aistudio/image_4fc05a7a.png',
+    imageFocus: 'center',
+    createdAt: '2026-12-25T12:37:04.000Z',
+  },
+  {
+    id: 'prod-metapan-5',
+    name: 'Vestido típico amarillo bordado',
+    category: 'Textiles',
+    price: 18,
+    stock: 3,
+    active: true,
+    description:
+      'Vestido típico en tono amarillo con encajes, lazo en la cintura y flores bordadas en colores vivos con la leyenda "El Salvador". (Borrador: edita precio, tallas y stock en Admin).',
+    materials: 'Tela fresca de algodón, encaje, cinta y bordado',
+    dimensions: 'Editar tallas disponibles',
+    imageUrl: '/assets/aistudio/image_40fbd3ba.png',
+    imageFocus: 'top',
+    createdAt: '2026-12-25T12:38:45.000Z',
+  },
+  {
+    id: 'prod-metapan-6',
+    name: 'Llaveros de cuero tipo sandalia',
+    category: 'Recuerdos',
+    price: 3,
+    stock: 12,
+    active: true,
+    description:
+      'Llaveros artesanales en miniatura grabados "EL SALVADOR" con correas de cuero en varios colores y remache metálico. (Borrador: edita precio y stock en Admin).',
+    materials: 'Cuero grabado, remache y argolla metálica',
+    dimensions: 'Editar medida aproximada',
+    imageUrl: '/assets/aistudio/image_8ca13ada.png',
+    imageFocus: 'center',
+    createdAt: '2026-12-25T12:38:46.000Z',
+  },
+];
+
 export const INITIAL_PRODUCTS: Product[] = [
+  ...NEW_UPLOADED_PRODUCTS,
   {
     id: 'prod-1',
     name: 'Jarra y cuenco de barro alisado',

@@ -614,3 +614,46 @@ export async function seedInitialStoreData(uid: string): Promise<void> {
     handleFirestoreError(error, OperationType.WRITE, 'batch-seed');
   }
 }
+
+export async function importProductsBatch(
+  items: Product[],
+  uid: string
+): Promise<Product[]> {
+  if (items.length === 0) return [];
+  const batch = writeBatch(db);
+  const nowIso = new Date().toISOString();
+
+  items.forEach((product) => {
+    batch.set(doc(db, 'products', product.id), {
+      name: product.name.trim().slice(0, 120),
+      category: product.category.trim().slice(0, 60),
+      categoryId: slugifyCategoryId(product.category),
+      price: Number(product.price),
+      stock: Math.max(0, Math.round(product.stock)),
+      active: Boolean(product.active),
+      description: product.description.trim().slice(0, 1500),
+      materials: product.materials.trim().slice(0, 240),
+      dimensions: product.dimensions.trim().slice(0, 160),
+      imageUrl: product.imageUrl.slice(0, 350000),
+      imageFocus: product.imageFocus ?? 'center',
+      createdAt: serverTimestamp(),
+      createdBy: uid,
+      updatedAt: serverTimestamp(),
+      updatedBy: uid,
+    });
+  });
+
+  try {
+    await batch.commit();
+    return items.map((product) => ({
+      ...product,
+      categoryId: slugifyCategoryId(product.category),
+      createdAt: nowIso,
+      createdBy: uid,
+      updatedAt: nowIso,
+      updatedBy: uid,
+    }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, 'batch-import-products');
+  }
+}

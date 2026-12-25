@@ -17,7 +17,12 @@ import { Hero } from './components/Hero';
 import { ProductGrid } from './components/ProductGrid';
 import { ProductModal } from './components/ProductModal';
 import { ShippingAndLocation } from './components/ShippingAndLocation';
-import { CATEGORIES, INITIAL_PRODUCTS, INITIAL_SETTINGS } from './data/defaults';
+import {
+  CATEGORIES,
+  INITIAL_PRODUCTS,
+  INITIAL_SETTINGS,
+  NEW_UPLOADED_PRODUCTS,
+} from './data/defaults';
 import { auth, googleProvider, normalizeStaffLoginIdentifier } from './lib/firebase';
 import {
   createCustomerOrder,
@@ -32,6 +37,7 @@ import {
   fetchPublicProducts,
   fetchPublicSettings,
   fetchStaffRoles,
+  importProductsBatch,
   resolveUserRole,
   saveCategoryDoc,
   saveProductDoc,
@@ -247,6 +253,22 @@ export default function App() {
     await loadStaffData(role);
   };
 
+  const missingImportProducts = useMemo(() => {
+    if (!cloudSeeded) return [];
+    const existingIds = new Set(products.map((p) => p.id));
+    return NEW_UPLOADED_PRODUCTS.filter((item) => !existingIds.has(item.id));
+  }, [cloudSeeded, products]);
+
+  const handleImportProducts = async (items: Product[]) => {
+    if (!user || items.length === 0) return;
+    const imported = await importProductsBatch(items, user.uid);
+    setProducts((prev) => {
+      const existingIds = new Set(prev.map((p) => p.id));
+      const additions = imported.filter((p) => !existingIds.has(p.id));
+      return [...additions, ...prev];
+    });
+  };
+
   const handleAddToCart = (product: Product, quantity = 1) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.productId === product.id);
@@ -422,6 +444,8 @@ export default function App() {
             onRefreshAuth={handleRefreshAuth}
             onSignOut={handleSignOut}
             onSeedCloud={handleSeedCloud}
+            missingImportProducts={missingImportProducts}
+            onImportProducts={handleImportProducts}
             onSaveProduct={handleSaveProduct}
             onDeleteProduct={handleDeleteProduct}
             onUpdateOrder={handleUpdateOrder}

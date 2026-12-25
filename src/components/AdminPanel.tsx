@@ -58,6 +58,8 @@ interface AdminPanelProps {
   onRefreshAuth: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onSeedCloud: () => Promise<void>;
+  missingImportProducts: Product[];
+  onImportProducts: (items: Product[]) => Promise<void>;
   onSaveProduct: (product: Product, isNew: boolean) => Promise<void>;
   onDeleteProduct: (productId: string) => Promise<void>;
   onUpdateOrder: (
@@ -104,6 +106,8 @@ export function AdminPanel({
   onRefreshAuth,
   onSignOut,
   onSeedCloud,
+  missingImportProducts,
+  onImportProducts,
   onSaveProduct,
   onDeleteProduct,
   onUpdateOrder,
@@ -772,8 +776,8 @@ export function AdminPanel({
                 Base de datos Firebase lista para inicializar
               </p>
               <p className="text-xs text-[#435449]">
-                Carga las 4 artesanías iniciales, categorías, transportistas de El Salvador y
-                plantilla de cuentas bancarias con un clic.
+                Carga las piezas iniciales (incluyendo tus fotos subidas), categorías,
+                transportistas de El Salvador y plantilla de cuentas bancarias con un clic.
               </p>
             </div>
           </div>
@@ -794,6 +798,48 @@ export function AdminPanel({
             className="inline-flex h-10 shrink-0 items-center rounded-lg bg-[#53685A] px-4 text-xs font-medium text-[#FBFAF7] hover:bg-[#435449] disabled:opacity-60"
           >
             {busy ? 'Cargando...' : 'Cargar datos iniciales'}
+          </button>
+        </div>
+      )}
+
+      {/* One-click import banner for newly attached product photos */}
+      {cloudSeeded && missingImportProducts.length > 0 && (
+        <div className="mt-5 flex flex-col items-start justify-between gap-3 rounded-xl border border-[#C8D4C9] bg-[#EAEEE9] p-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <Database className="mt-0.5 h-5 w-5 shrink-0 text-[#53685A]" aria-hidden="true" />
+            <div className="text-sm">
+              <p className="font-medium text-[#2E4234]">
+                {missingImportProducts.length}{' '}
+                {missingImportProducts.length === 1
+                  ? 'foto nueva lista para agregar al catálogo'
+                  : 'fotos nuevas listas para agregar al catálogo'}
+              </p>
+              <p className="text-xs text-[#435449]">
+                Se añadirán con datos provisionales sin borrar tus productos actuales para que
+                puedas editar precio, tallas y stock.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await onImportProducts(missingImportProducts);
+                showNotice(
+                  'ok',
+                  `${missingImportProducts.length} piezas nuevas agregadas a tu catálogo.`
+                );
+              } catch {
+                showNotice('error', 'No se pudieron agregar las fotos nuevas.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+            className="inline-flex h-10 shrink-0 items-center rounded-lg bg-[#53685A] px-4 text-xs font-medium text-[#FBFAF7] hover:bg-[#435449] disabled:opacity-60"
+          >
+            {busy ? 'Agregando...' : 'Agregar fotos al catálogo'}
           </button>
         </div>
       )}
