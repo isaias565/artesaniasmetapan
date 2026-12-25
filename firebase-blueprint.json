@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Artesanía category managed exclusively by the store owner.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of the category."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Sort order in the storefront."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the category is visible in the store."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["name", "order", "active", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Handcrafted product item. Owners have full control; sellers can create and edit.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "price": { "type": "number" },
+        "stock": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 1500 },
+        "materials": { "type": "string", "maxLength": 240 },
+        "dimensions": { "type": "string", "maxLength": 160 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "imageFocus": { "type": "string", "enum": ["center", "top", "bottom"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "name",
+        "category",
+        "price",
+        "stock",
+        "active",
+        "description",
+        "materials",
+        "dimensions",
+        "imageUrl",
+        "imageFocus",
+        "createdAt",
+        "createdBy",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order with PII restricted strictly to verified store owners and sellers.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "status": {
+          "type": "string",
+          "enum": ["Pendiente", "Confirmado", "Enviado", "Entregado", "Cancelado"]
+        },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customerPhone": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "municipality": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "reference": { "type": "string", "maxLength": 240 },
+        "carrierId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "carrierName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "shippingNote": { "type": "string", "maxLength": 200 },
+        "paymentMethod": { "type": "string", "enum": ["Transferencia bancaria"] },
+        "bankName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtotal": { "type": "number" },
+        "items": { "type": "array", "description": "Bounded order line items (1..30)." },
+        "trackingNumber": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "orderNumber",
+        "status",
+        "customerName",
+        "customerPhone",
+        "department",
+        "municipality",
+        "address",
+        "reference",
+        "carrierId",
+        "carrierName",
+        "shippingNote",
+        "paymentMethod",
+        "bankName",
+        "subtotal",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public storefront configuration including bank accounts and Salvadoran shipping carriers.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "schedule": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "whatsapp": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "developerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "developerWhatsapp": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "transferNote": { "type": "string", "maxLength": 500 },
+        "carriers": { "type": "array", "description": "Bounded list of shipping carriers (max 15)." },
+        "bankAccounts": { "type": "array", "description": "Bounded list of bank accounts (max 10)." },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "storeName",
+        "location",
+        "schedule",
+        "whatsapp",
+        "developerName",
+        "developerWhatsapp",
+        "transferNote",
+        "carriers",
+        "bankAccounts",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "StaffRole": {
+      "title": "StaffRole",
+      "description": "Role assignment keyed by encoded lowercase email address. Managed strictly by store owner.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["owner", "seller"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["email", "displayName", "role", "active", "createdAt", "updatedAt", "updatedBy"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product categories managed exclusively by the store owner."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public catalog items. Created/updated by owner or seller; deleted by owner only."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII. Public can create pending orders; owner and seller can read/update status & tracking; owner can delete."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public storefront settings at /settings/public. Managed exclusively by owner."
+    },
+    "/staff_roles/{roleKey}": {
+      "schema": { "$ref": "#/entities/StaffRole" },
+      "description": "Two-tier RBAC directory mapping encoded verified email to owner or seller role."
+    }
+  }
+}

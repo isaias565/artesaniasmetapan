@@ -1,0 +1,314 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function emailToKey(email) {
+      return email.lower().replace('@', '_at_').replace('[.]', '_dot_');
+    }
+
+    function isBootstrappedOwner() {
+      return isVerified() && request.auth.token.email.lower() == 'isaias565@gmail.com';
+    }
+
+    function staffRoleDoc() {
+      return get(/databases/$(database)/documents/staff_roles/$(emailToKey(request.auth.token.email))).data;
+    }
+
+    function hasActiveStaffDoc() {
+      return isVerified()
+        && exists(/databases/$(database)/documents/staff_roles/$(emailToKey(request.auth.token.email)))
+        && staffRoleDoc().active == true
+        && staffRoleDoc().email == request.auth.token.email.lower();
+    }
+
+    function isOwner() {
+      return isBootstrappedOwner() || (hasActiveStaffDoc() && staffRoleDoc().role == 'owner');
+    }
+
+    function isSeller() {
+      return hasActiveStaffDoc() && staffRoleDoc().role == 'seller';
+    }
+
+    function isStaff() {
+      return isOwner() || isSeller();
+    }
+
+    // --- Validation Blueprints ---
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'order', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'order', 'active', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.order is int && data.order >= 0 && data.order <= 9999
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'price', 'stock', 'active',
+          'description', 'materials', 'dimensions', 'imageUrl', 'imageFocus',
+          'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'categoryId', 'price', 'stock', 'active',
+          'description', 'materials', 'dimensions', 'imageUrl', 'imageFocus',
+          'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && (!('categoryId' in data) || (data.categoryId is string && isValidId(data.categoryId)))
+        && (data.price is int || data.price is float) && data.price > 0 && data.price <= 100000
+        && data.stock is int && data.stock >= 0 && data.stock <= 100000
+        && data.active is bool
+        && data.description is string && data.description.size() <= 1500
+        && data.materials is string && data.materials.size() <= 240
+        && data.dimensions is string && data.dimensions.size() <= 160
+        && data.imageUrl is string && data.imageUrl.size() <= 350000
+        && data.imageFocus in ['center', 'top', 'bottom']
+        && data.createdAt is timestamp
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'status', 'customerName', 'customerPhone',
+          'department', 'municipality', 'address', 'reference',
+          'carrierId', 'carrierName', 'shippingNote',
+          'paymentMethod', 'bankName', 'subtotal', 'items',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber', 'status', 'customerName', 'customerPhone',
+          'department', 'municipality', 'address', 'reference',
+          'carrierId', 'carrierName', 'shippingNote',
+          'paymentMethod', 'bankName', 'subtotal', 'items',
+          'trackingNumber', 'notes', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.orderNumber is string && data.orderNumber.size() >= 3 && data.orderNumber.size() <= 32
+        && data.status in ['Pendiente', 'Confirmado', 'Enviado', 'Entregado', 'Cancelado']
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 8 && data.customerPhone.size() <= 32
+        && data.department is string && data.department.size() >= 2 && data.department.size() <= 60
+        && data.municipality is string && data.municipality.size() >= 2 && data.municipality.size() <= 80
+        && data.address is string && data.address.size() >= 3 && data.address.size() <= 300
+        && data.reference is string && data.reference.size() <= 240
+        && data.carrierId is string && data.carrierId.size() >= 1 && data.carrierId.size() <= 64
+        && data.carrierName is string && data.carrierName.size() >= 1 && data.carrierName.size() <= 100
+        && data.shippingNote is string && data.shippingNote.size() <= 200
+        && data.paymentMethod == 'Transferencia bancaria'
+        && data.bankName is string && data.bankName.size() >= 1 && data.bankName.size() <= 80
+        && (data.subtotal is int || data.subtotal is float) && data.subtotal > 0 && data.subtotal <= 100000
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 30
+        && data.items[0] is map
+        && data.items[0].productId is string
+        && data.items[0].name is string
+        && (data.items[0].price is int || data.items[0].price is float)
+        && data.items[0].quantity is int
+        && (!('trackingNumber' in data) || (data.trackingNumber is string && data.trackingNumber.size() <= 80))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128));
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'storeName', 'location', 'schedule', 'whatsapp',
+          'developerName', 'developerWhatsapp', 'transferNote',
+          'carriers', 'bankAccounts', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'storeName', 'location', 'schedule', 'whatsapp',
+          'developerName', 'developerWhatsapp', 'transferNote',
+          'carriers', 'bankAccounts', 'updatedAt', 'updatedBy'
+        ])
+        && data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 100
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 200
+        && data.schedule is string && data.schedule.size() >= 1 && data.schedule.size() <= 160
+        && data.whatsapp is string && data.whatsapp.size() >= 8 && data.whatsapp.size() <= 24
+        && data.developerName is string && data.developerName.size() >= 1 && data.developerName.size() <= 80
+        && data.developerWhatsapp is string && data.developerWhatsapp.size() >= 8 && data.developerWhatsapp.size() <= 24
+        && data.transferNote is string && data.transferNote.size() <= 500
+        && data.carriers is list && data.carriers.size() <= 15
+        && (data.carriers.size() == 0 || data.carriers[0] is map)
+        && data.bankAccounts is list && data.bankAccounts.size() <= 10
+        && (data.bankAccounts.size() == 0 || data.bankAccounts[0] is map)
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    function isValidStaffRole(data) {
+      return data.keys().hasAll([
+          'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt', 'updatedBy'
+        ])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.email == data.email.lower()
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.role in ['owner', 'seller']
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128;
+    }
+
+    // --- Startup connectivity probe (read-only single doc) ---
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // --- Categories (Public read active; Owner only write) ---
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().active == true || isOwner());
+      allow list: if existing().active == true || isOwner();
+      allow create: if isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isOwner();
+      allow update: if isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'order', 'active', 'updatedAt'])
+        && isOwner();
+      allow delete: if isValidId(categoryId) && isOwner();
+    }
+
+    // --- Products (Public read active; Owner & Seller create/update; Owner only delete) ---
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().active == true || isStaff());
+      allow list: if existing().active == true || isStaff();
+      allow create: if isValidId(productId)
+        && isVerified()
+        && isValidProduct(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isStaff();
+      allow update: if isValidId(productId)
+        && isVerified()
+        && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'categoryId', 'price', 'stock', 'active',
+          'description', 'materials', 'dimensions', 'imageUrl', 'imageFocus',
+          'updatedAt', 'updatedBy'
+        ])
+        && isStaff();
+      allow delete: if isValidId(productId) && isOwner();
+    }
+
+    // --- Orders (Public create pending; Owner & Seller read/dispatch; Owner only delete) ---
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isStaff();
+      allow list: if isStaff() && existing().paymentMethod == 'Transferencia bancaria';
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().status == 'Pendiente'
+        && incoming().paymentMethod == 'Transferencia bancaria'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !('trackingNumber' in incoming())
+        && !('updatedBy' in incoming());
+      allow update: if isValidId(orderId)
+        && isVerified()
+        && isValidOrder(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().paymentMethod == existing().paymentMethod
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && (
+          (isSeller()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'trackingNumber', 'notes', 'updatedAt', 'updatedBy']))
+          || (isOwner()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'trackingNumber', 'notes', 'updatedAt', 'updatedBy',
+              'customerName', 'customerPhone', 'department', 'municipality',
+              'address', 'reference', 'carrierId', 'carrierName', 'shippingNote', 'bankName'
+            ]))
+        );
+      allow delete: if isValidId(orderId) && isOwner();
+    }
+
+    // --- Store Settings (Public read /settings/public; Owner only write) ---
+    match /settings/{settingId} {
+      allow get: if settingId == 'public';
+      allow list: if isOwner();
+      allow create: if settingId == 'public'
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && isOwner();
+      allow update: if settingId == 'public'
+        && isValidSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && isOwner();
+      allow delete: if false;
+    }
+
+    // --- Staff Roles (Owner full CRUD; verified user can read ONLY their own role doc) ---
+    match /staff_roles/{roleKey} {
+      allow get: if isValidId(roleKey) && isVerified() && (
+        isOwner() || roleKey == emailToKey(request.auth.token.email)
+      );
+      allow list: if isOwner();
+      allow create: if isValidId(roleKey)
+        && isValidStaffRole(incoming())
+        && roleKey == emailToKey(incoming().email)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && isOwner();
+      allow update: if isValidId(roleKey)
+        && isValidStaffRole(incoming())
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'active', 'updatedAt', 'updatedBy'])
+        && isOwner();
+      allow delete: if isValidId(roleKey) && isOwner();
+    }
+  }
+}
