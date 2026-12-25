@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import { AdminPanel } from './components/AdminPanel';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
@@ -10,7 +18,7 @@ import { ProductGrid } from './components/ProductGrid';
 import { ProductModal } from './components/ProductModal';
 import { ShippingAndLocation } from './components/ShippingAndLocation';
 import { CATEGORIES, INITIAL_PRODUCTS, INITIAL_SETTINGS } from './data/defaults';
-import { auth, googleProvider } from './lib/firebase';
+import { auth, googleProvider, normalizeStaffLoginIdentifier } from './lib/firebase';
 import {
   createCustomerOrder,
   deleteCategoryDoc,
@@ -179,6 +187,48 @@ export default function App() {
     setAuthLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleSignInWithPassword = async (identifier: string, password: string) => {
+    const email = normalizeStaffLoginIdentifier(identifier);
+    if (!email) {
+      throw new Error('INVALID_IDENTIFIER');
+    }
+    setAuthLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (identifier: string) => {
+    const clean = identifier.trim().toLowerCase();
+    if (!clean.includes('@')) {
+      throw new Error('RESET_REQUIRES_EMAIL');
+    }
+    await sendPasswordResetEmail(auth, clean);
+  };
+
+  const handleSendVerification = async () => {
+    if (!auth.currentUser) return;
+    await sendEmailVerification(auth.currentUser);
+  };
+
+  const handleRefreshAuth = async () => {
+    if (!auth.currentUser) return;
+    setAuthLoading(true);
+    try {
+      await auth.currentUser.reload();
+      await auth.currentUser.getIdToken(true);
+      const refreshedUser = auth.currentUser;
+      setUser(refreshedUser);
+      const nextRole = await resolveUserRole(refreshedUser);
+      setRole(nextRole);
+      await loadStaffData(nextRole);
     } finally {
       setAuthLoading(false);
     }
@@ -366,6 +416,10 @@ export default function App() {
             settings={settings}
             staff={staff}
             onSignIn={handleSignIn}
+            onSignInWithPassword={handleSignInWithPassword}
+            onResetPassword={handleResetPassword}
+            onSendVerification={handleSendVerification}
+            onRefreshAuth={handleRefreshAuth}
             onSignOut={handleSignOut}
             onSeedCloud={handleSeedCloud}
             onSaveProduct={handleSaveProduct}

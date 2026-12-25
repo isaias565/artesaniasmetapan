@@ -27,20 +27,22 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E4E2DC] bg-[#F6F5F1]/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:gap-8 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:h-[76px] sm:gap-8 sm:px-6 lg:px-8">
         {/* Zone 1: Brand emblem + name and slogan */}
         <button
           type="button"
           onClick={() => handleLink('store', 'inicio')}
-          className="flex min-w-0 shrink items-center gap-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53685A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F1]"
+          className="flex min-w-0 shrink items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53685A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F1]"
           aria-label={`Ir al inicio de ${storeName}`}
         >
-          <img
-            src={resolveAssetUrl(BRAND_ASSETS.logo)}
-            alt={`Logo de ${storeName}`}
-            referrerPolicy="no-referrer"
-            className="h-9 w-9 shrink-0 rounded-full object-cover mix-blend-multiply"
-          />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FBFAF7] ring-1 ring-[#DFDCD4] sm:h-14 sm:w-14">
+            <img
+              src={resolveAssetUrl(BRAND_ASSETS.logo)}
+              alt={`Logo de ${storeName}`}
+              referrerPolicy="no-referrer"
+              className="h-full w-full scale-[1.65] object-cover mix-blend-multiply"
+            />
+          </span>
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="truncate font-display text-base font-semibold tracking-tight text-[#2A2B28] sm:text-xl">
               {storeName}

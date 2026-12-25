@@ -30,6 +30,7 @@ import {
   db,
   emailToKey,
   handleFirestoreError,
+  isStaffUsernameEmail,
   OperationType,
 } from './firebase';
 
@@ -161,12 +162,18 @@ export function mapStaff(id: string, data: Record<string, unknown>): StaffMember
 
 // --- Role lookup ---
 export async function resolveUserRole(user: User | null): Promise<UserRole> {
-  if (!user || !user.email || !user.emailVerified) {
+  if (!user || !user.email) {
     return 'none';
   }
   const emailLower = user.email.toLowerCase();
-  if (emailLower === BOOTSTRAPPED_OWNER_EMAIL.toLowerCase()) {
+  if (user.emailVerified && emailLower === BOOTSTRAPPED_OWNER_EMAIL.toLowerCase()) {
     return 'owner';
+  }
+  const isPasswordStaff =
+    isStaffUsernameEmail(emailLower) &&
+    user.providerData.some((provider) => provider.providerId === 'password');
+  if (!user.emailVerified && !isPasswordStaff) {
+    return 'none';
   }
   const roleKey = emailToKey(emailLower);
   const path = `staff_roles/${roleKey}`;

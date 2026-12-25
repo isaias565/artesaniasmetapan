@@ -1,7 +1,7 @@
 import { ArrowDownRight, MessageCircle } from 'lucide-react';
 import { BRAND_ASSETS, BRAND_SLOGAN } from '../data/defaults';
 import { buildWhatsappUrl } from '../lib/whatsapp';
-import { ArtisanImage } from './ArtisanImage';
+import { ArtisanImage, resolveAssetUrl } from './ArtisanImage';
 
 interface HeroProps {
   whatsapp: string;
@@ -20,6 +20,14 @@ export function Hero({ whatsapp, onExploreCatalog }: HeroProps) {
       className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6 sm:pt-14 sm:pb-20 lg:px-8"
     >
       <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
+        <div className="mb-5 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-[#FBFAF7] shadow-sm ring-1 ring-[#DFDCD4] sm:h-28 sm:w-28">
+          <img
+            src={resolveAssetUrl(BRAND_ASSETS.logo)}
+            alt="Emblema de Artesanías de Metapán, El Salvador"
+            referrerPolicy="no-referrer"
+            className="h-full w-full scale-[1.65] object-cover mix-blend-multiply"
+          />
+        </div>
         <h1
           className="font-display text-[clamp(2.2rem,4.6vw,3.6rem)] leading-[1.08] font-semibold text-[#2A2B28]"
           style={{ textWrap: 'balance' }}

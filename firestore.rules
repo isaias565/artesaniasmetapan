@@ -31,6 +31,18 @@ service cloud.firestore {
         && request.auth.token.email_verified == true;
     }
 
+    function isAuthenticatedStaffEmail() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && (
+          request.auth.token.email_verified == true
+          || (
+            request.auth.token.firebase.sign_in_provider == 'password'
+            && request.auth.token.email.lower().matches('^[a-z0-9._-]+@artesaniasmetapan\\.local$')
+          )
+        );
+    }
+
     function emailToKey(email) {
       return email.lower().replace('@', '_at_').replace('[.]', '_dot_');
     }
@@ -44,7 +56,7 @@ service cloud.firestore {
     }
 
     function hasActiveStaffDoc() {
-      return isVerified()
+      return isAuthenticatedStaffEmail()
         && exists(/databases/$(database)/documents/staff_roles/$(emailToKey(request.auth.token.email)))
         && staffRoleDoc().active == true
         && staffRoleDoc().email == request.auth.token.email.lower();
@@ -214,7 +226,7 @@ service cloud.firestore {
       allow get: if isValidId(productId) && (existing().active == true || isStaff());
       allow list: if existing().active == true || isStaff();
       allow create: if isValidId(productId)
-        && isVerified()
+        && isAuthenticatedStaffEmail()
         && isValidProduct(incoming())
         && incoming().createdBy == request.auth.uid
         && incoming().updatedBy == request.auth.uid
@@ -222,7 +234,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && isStaff();
       allow update: if isValidId(productId)
-        && isVerified()
+        && isAuthenticatedStaffEmail()
         && isValidProduct(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().createdBy == existing().createdBy
@@ -250,7 +262,7 @@ service cloud.firestore {
         && !('trackingNumber' in incoming())
         && !('updatedBy' in incoming());
       allow update: if isValidId(orderId)
-        && isVerified()
+        && isAuthenticatedStaffEmail()
         && isValidOrder(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().orderNumber == existing().orderNumber
@@ -289,7 +301,7 @@ service cloud.firestore {
 
     // --- Staff Roles (Owner full CRUD; verified user can read ONLY their own role doc) ---
     match /staff_roles/{roleKey} {
-      allow get: if isValidId(roleKey) && isVerified() && (
+      allow get: if isValidId(roleKey) && isAuthenticatedStaffEmail() && (
         isOwner() || roleKey == emailToKey(request.auth.token.email)
       );
       allow list: if isOwner();

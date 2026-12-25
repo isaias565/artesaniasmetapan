@@ -22,12 +22,14 @@ export function Footer({ settings, onNavigateView }: FooterProps) {
     <footer className="border-t border-[#E4E2DC] bg-[#F1EFE9]">
       <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-12 text-center sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-2">
-          <img
-            src={resolveAssetUrl(BRAND_ASSETS.logo)}
-            alt={`Logo de ${settings.storeName}`}
-            referrerPolicy="no-referrer"
-            className="h-11 w-11 rounded-full object-cover mix-blend-multiply"
-          />
+          <div className="mb-1 flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-[#FBFAF7] ring-1 ring-[#DFDCD4] sm:h-24 sm:w-24">
+            <img
+              src={resolveAssetUrl(BRAND_ASSETS.logo)}
+              alt={`Logo de ${settings.storeName}`}
+              referrerPolicy="no-referrer"
+              className="h-full w-full scale-[1.65] object-cover mix-blend-multiply"
+            />
+          </div>
           <span className="font-display text-2xl font-semibold text-[#2A2B28]">
             {settings.storeName}
           </span>
