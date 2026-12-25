@@ -104,7 +104,7 @@ export const INITIAL_SETTINGS: StoreSettings = {
   developerName: 'worldwebconnect',
   developerWhatsapp: '50370963727',
   transferNote:
-    'El valor de las artesanías se paga por transferencia o depósito bancario. Después de realizar el pago, envía tu comprobante por WhatsApp para confirmar y despachar tu pedido.',
+    'Transferencia por banco: luego de confirmar tu pedido te enviaremos los números de cuenta por WhatsApp. No importa el banco, en El Salvador es gratis por medio de Transfer365.',
   carriers: [
     {
       id: 'pickup',
@@ -116,36 +116,13 @@ export const INITIAL_SETTINGS: StoreSettings = {
       isPickup: true,
     },
     {
-      id: 'cargo-expreso',
-      name: 'Cargo Expreso',
-      description: 'Envío nacional con opción de pagar el flete al recibir en tu domicilio o agencia.',
-      payShippingOnDelivery: true,
-      active: true,
-      estimatedTime: '1 a 2 días hábiles',
-    },
-    {
-      id: 'forza',
-      name: 'Forza Delivery',
-      description: 'Entrega en todo El Salvador con pago de envío al recibir el paquete.',
+      id: 'envio-nacional',
+      name: 'Envío a nivel nacional',
+      description:
+        'Envío por medio de empresas locales (Cargo Expreso, Forza Delivery o C807 Express). Pagas el transporte al recibir el producto.',
       payShippingOnDelivery: true,
       active: true,
       estimatedTime: '1 a 3 días hábiles',
-    },
-    {
-      id: 'c807',
-      name: 'C807 Express',
-      description: 'Cobertura en los 14 departamentos con opción de cobro de envío en destino.',
-      payShippingOnDelivery: true,
-      active: true,
-      estimatedTime: '1 a 3 días hábiles',
-    },
-    {
-      id: 'correos',
-      name: 'Correos de El Salvador',
-      description: 'Envío a sucursales locales; el costo exacto se confirma según peso y destino.',
-      payShippingOnDelivery: true,
-      active: true,
-      estimatedTime: '2 a 5 días hábiles',
     },
   ],
   bankAccounts: [

@@ -1,4 +1,4 @@
-import { Clock, MapPin, MessageCircle, Truck } from 'lucide-react';
+import { Clock, MapPin, MessageCircle, Store, Truck } from 'lucide-react';
 import { buildWhatsappUrl } from '../lib/whatsapp';
 import type { StoreSettings } from '../types/store';
 
@@ -25,7 +25,7 @@ export function ShippingAndLocation({ settings }: ShippingAndLocationProps) {
           </h2>
           <p className="mt-2 text-sm text-[#66645E] sm:text-base">
             Las piezas se reservan y pagan por transferencia bancaria. El transporte hacia tu
-            municipio puede pagarse al recibir el paquete.
+            municipio se paga al recibir el producto.
           </p>
         </div>
 
@@ -33,23 +33,27 @@ export function ShippingAndLocation({ settings }: ShippingAndLocationProps) {
           {activeCarriers.map((carrier) => (
             <div
               key={carrier.id}
-              className="flex flex-col rounded-xl border border-[#E4E2DC] bg-[#FBFAF7] p-5"
+              className="flex flex-col rounded-xl border border-[#E4E2DC] bg-[#FBFAF7] p-6"
             >
               <div className="flex items-start justify-between gap-3">
                 <h3 className="font-display text-xl font-semibold text-[#2A2B28]">
                   {carrier.name}
                 </h3>
-                <Truck className="mt-1 h-4 w-4 shrink-0 text-[#53685A]" aria-hidden="true" />
+                {carrier.isPickup ? (
+                  <Store className="mt-1 h-4 w-4 shrink-0 text-[#53685A]" aria-hidden="true" />
+                ) : (
+                  <Truck className="mt-1 h-4 w-4 shrink-0 text-[#53685A]" aria-hidden="true" />
+                )}
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-[#66645E]">
                 {carrier.description}
               </p>
-              <p className="mt-auto pt-3 text-xs text-[#66645E]">
+              <p className="mt-auto pt-4 text-xs text-[#66645E]">
                 {carrier.estimatedTime}
                 <span aria-hidden="true"> · </span>
                 {carrier.isPickup
                   ? 'Sin costo de envío'
-                  : 'Pago del envío al recibir'}
+                  : 'Pago del transporte al recibir'}
               </p>
             </div>
           ))}

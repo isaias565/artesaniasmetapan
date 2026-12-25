@@ -38,7 +38,7 @@ export function buildOrderWhatsappMessage(order: Order): string {
     ...lines,
     '',
     `Subtotal de artesanías: ${formatCurrency(order.subtotal)}`,
-    `Pago de productos: Transferencia bancaria (${order.bankName})`,
+    'Pago de productos: Transferencia por banco (Transfer365)',
     shippingLine,
     '',
     `Cliente: ${order.customerName}`,
@@ -47,7 +47,7 @@ export function buildOrderWhatsappMessage(order: Order): string {
     `Dirección: ${order.address}`,
     order.reference ? `Referencia: ${order.reference}` : '',
     '',
-    'Quedo atento para enviar el comprobante de transferencia.',
+    'Por favor compárteme los números de cuenta para realizar la transferencia y enviar el comprobante.',
   ]
     .filter(Boolean)
     .join('\n');

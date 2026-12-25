@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, Copy, MessageCircle, X } from 'lucide-react';
+import { CheckCircle2, MessageCircle, X } from 'lucide-react';
 import { EL_SALVADOR_DEPARTMENTS } from '../data/defaults';
 import {
   buildOrderWhatsappMessage,
@@ -28,7 +28,6 @@ export function CheckoutModal({
   onConfirmOrder,
 }: CheckoutModalProps) {
   const activeCarriers = settings.carriers.filter((c) => c.active);
-  const activeBanks = settings.bankAccounts.filter((b) => b.active);
 
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -37,10 +36,8 @@ export function CheckoutModal({
   const [address, setAddress] = useState('');
   const [reference, setReference] = useState('');
   const [carrierId, setCarrierId] = useState(activeCarriers[0]?.id ?? 'pickup');
-  const [bankId, setBankId] = useState(activeBanks[0]?.id ?? '');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
 
   if (!open) return null;
@@ -60,17 +57,6 @@ export function CheckoutModal({
 
   const selectedCarrier =
     activeCarriers.find((c) => c.id === carrierId) ?? activeCarriers[0];
-  const selectedBank = activeBanks.find((b) => b.id === bankId) ?? activeBanks[0];
-
-  const handleCopyAccount = async (id: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedId(id);
-      window.setTimeout(() => setCopiedId(null), 1600);
-    } catch {
-      // Clipboard may be unavailable in restricted contexts
-    }
-  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -110,7 +96,7 @@ export function CheckoutModal({
           ? 'Sin costo de envío'
           : 'Costo de envío se paga al recibir el paquete',
         paymentMethod: 'Transferencia bancaria',
-        bankName: selectedBank?.bankName ?? 'Transferencia bancaria',
+        bankName: 'Transfer365 (cuenta por WhatsApp)',
         subtotal,
         items: entries.map(({ item, product }) => ({
           productId: product.id,
@@ -189,8 +175,8 @@ export function CheckoutModal({
                 </div>
                 <div className="mt-2 space-y-1 text-[#66645E]">
                   <p>
-                    <strong className="font-medium text-[#2A2B28]">Pago:</strong> Transferencia
-                    bancaria ({confirmedOrder.bankName})
+                    <strong className="font-medium text-[#2A2B28]">Pago:</strong> Transferencia por
+                    banco (Transfer365) — te enviaremos los números de cuenta por WhatsApp.
                   </p>
                   <p>
                     <strong className="font-medium text-[#2A2B28]">Entrega:</strong>{' '}
@@ -362,71 +348,19 @@ export function CheckoutModal({
                 )}
               </div>
 
-              {/* Step 3: Bank Transfer ONLY */}
+              {/* Step 3: Bank Transfer ONLY (Transfer365) */}
               <div className="space-y-3 border-t border-[#E4E2DC] pt-5">
-                <div>
-                  <h3 className="text-sm font-semibold text-[#2A2B28]">
-                    3. Pago por transferencia bancaria
-                  </h3>
-                  <p className="mt-0.5 text-xs text-[#66645E]">{settings.transferNote}</p>
-                </div>
+                <h3 className="text-sm font-semibold text-[#2A2B28]">
+                  3. Transferencia por banco
+                </h3>
 
-                <div className="space-y-2">
-                  {activeBanks.map((bank) => {
-                    const selected = bank.id === selectedBank?.id;
-                    const isCopied = copiedId === bank.id;
-                    return (
-                      <div
-                        key={bank.id}
-                        onClick={() => setBankId(bank.id)}
-                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
-                          selected
-                            ? 'border-[#53685A] bg-[#EAEEE9]/60'
-                            : 'border-[#E4E2DC] bg-[#FFFFFF] hover:border-[#C8C5BC]'
-                        }`}
-                      >
-                        <div className="flex items-start gap-3">
-                          <input
-                            type="radio"
-                            name="bank"
-                            checked={selected}
-                            onChange={() => setBankId(bank.id)}
-                            className="mt-1 accent-[#53685A]"
-                          />
-                          <div className="text-sm">
-                            <p className="font-medium text-[#2A2B28]">
-                              {bank.bankName} · Cuenta de {bank.accountType.toLowerCase()}
-                            </p>
-                            <p className="tabular-nums text-xs text-[#66645E]">
-                              {bank.accountNumber} · {bank.holderName}
-                            </p>
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            void handleCopyAccount(bank.id, bank.accountNumber);
-                          }}
-                          className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-[#D8D5CD] bg-[#FBFAF7] px-2.5 text-xs font-medium text-[#2A2B28] hover:border-[#53685A]"
-                          aria-label={`Copiar número de cuenta de ${bank.bankName}`}
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check className="h-3.5 w-3.5 text-[#53685A]" />
-                              <span>Copiado</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="h-3.5 w-3.5" />
-                              <span>Copiar</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })}
+                <div className="rounded-xl border border-[#53685A] bg-[#EAEEE9]/60 p-4 text-sm">
+                  <p className="font-medium text-[#2A2B28]">Transferencia por banco</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#66645E]">
+                    Al confirmar tu pedido te enviaremos los números de cuenta por WhatsApp para
+                    realizar tu transferencia. No importa desde qué banco de El Salvador transfieras:
+                    es gratis mediante <strong>Transfer365</strong>.
+                  </p>
                 </div>
               </div>
 

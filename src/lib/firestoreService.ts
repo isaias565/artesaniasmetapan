@@ -132,9 +132,12 @@ export function mapSettings(data: Record<string, unknown>): StoreSettings {
       data.developerWhatsapp ?? INITIAL_SETTINGS.developerWhatsapp
     ),
     transferNote: String(data.transferNote ?? INITIAL_SETTINGS.transferNote),
-    carriers: Array.isArray(data.carriers)
-      ? (data.carriers as StoreSettings['carriers'])
-      : INITIAL_SETTINGS.carriers,
+    carriers:
+      Array.isArray(data.carriers) &&
+      data.carriers.length > 0 &&
+      !(data.carriers as StoreSettings['carriers']).some((c) => c.id === 'correos')
+        ? (data.carriers as StoreSettings['carriers'])
+        : INITIAL_SETTINGS.carriers,
     bankAccounts: Array.isArray(data.bankAccounts)
       ? (data.bankAccounts as StoreSettings['bankAccounts'])
       : INITIAL_SETTINGS.bankAccounts,
