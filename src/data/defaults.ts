@@ -4,7 +4,7 @@ export const BRAND_SLOGAN = 'Catálogo Lipita';
 
 export const BRAND_ASSETS = {
   logo: '/src/assets/images/artesanias_lipita_logo_1797834955692.jpg',
-  hero: '/src/assets/images/hero_artesanias_lipita_1797834959568.jpg',
+  hero: '/assets/aistudio/image_9ec5638e.png',
 };
 
 export const CATEGORIES: string[] = [

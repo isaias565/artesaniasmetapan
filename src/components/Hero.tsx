@@ -70,12 +70,13 @@ export function Hero({ whatsapp, onExploreCatalog }: HeroProps) {
         </div>
       </div>
 
-      {/* Centered editorial hero frame — balanced 16:9 on desktop, 4:3 friendly on mobile */}
+      {/* Centered editorial hero frame matching the natural 3:2 proportion */}
       <div className="mx-auto mt-10 max-w-5xl overflow-hidden rounded-2xl border border-[#E4E2DC] bg-[#ECEAE3] sm:mt-12">
-        <div className="aspect-[4/3] w-full sm:aspect-[16/9]">
+        <div className="aspect-[3/2] w-full">
           <ArtisanImage
             src={BRAND_ASSETS.hero}
-            alt="Selección de artesanías salvadoreñas de barro, palma y textil añil sobre mesa de piedra"
+            focus="top"
+            alt="Parroquia de San Pedro Apóstol en Metapán, Santa Ana, El Salvador"
             fallbackTitle="Artesanías de Metapán · Catálogo Lipita"
           />
         </div>

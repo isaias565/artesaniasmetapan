@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 export function resolveAssetUrl(url: string): string {
-  if (!url || !url.startsWith('/src/assets/')) {
+  if (!url || (!url.startsWith('/src/assets/') && !url.startsWith('/assets/'))) {
     return url;
   }
   const base = import.meta.env.BASE_URL.endsWith('/')
