@@ -6,6 +6,7 @@ const KEYS = {
   orders: 'artesanias_lipita_orders_v1',
   settings: 'artesanias_lipita_settings_v1',
   cart: 'artesanias_lipita_cart_v1',
+  pendingOrder: 'artesanias_lipita_pending_wa_order_v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -70,4 +71,20 @@ export function loadCart(): CartItem[] {
 
 export function saveCart(cart: CartItem[]) {
   return writeJson(KEYS.cart, cart);
+}
+
+export function loadPendingWhatsappOrder(): Order | null {
+  return readJson<Order | null>(KEYS.pendingOrder, null);
+}
+
+export function savePendingWhatsappOrder(order: Order | null) {
+  try {
+    if (!order) {
+      window.localStorage.removeItem(KEYS.pendingOrder);
+    } else {
+      window.localStorage.setItem(KEYS.pendingOrder, JSON.stringify(order));
+    }
+  } catch {
+    // Ignore storage quota/privacy errors
+  }
 }

@@ -8,6 +8,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
+import { MessageCircle, X } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
 import { CartDrawer } from './components/CartDrawer';
 import { CatalogStructuredData } from './components/CatalogStructuredData';
@@ -48,7 +49,13 @@ import {
   slugifyCategoryId,
   updateOrderDoc,
 } from './lib/firestoreService';
-import { loadCart, saveCart } from './lib/storage';
+import {
+  loadCart,
+  loadPendingWhatsappOrder,
+  saveCart,
+  savePendingWhatsappOrder,
+} from './lib/storage';
+import { buildOrderWhatsappMessage, buildWhatsappUrl } from './lib/whatsapp';
 import type {
   CartItem,
   CategoryItem,
@@ -79,6 +86,9 @@ export default function App() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [cart, setCart] = useState<CartItem[]>(() => loadCart());
+  const [pendingOrder, setPendingOrder] = useState<Order | null>(() =>
+    loadPendingWhatsappOrder()
+  );
 
   const [activeView, setActiveView] = useState<'store' | 'admin'>('store');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -320,7 +330,14 @@ export default function App() {
     }
     setCart([]);
     saveCart([]);
+    setPendingOrder(created);
+    savePendingWhatsappOrder(created);
     return created;
+  };
+
+  const handleDismissPendingOrder = () => {
+    setPendingOrder(null);
+    savePendingWhatsappOrder(null);
   };
 
   const handleSaveProduct = async (product: Product, isNew: boolean) => {
@@ -483,6 +500,9 @@ export default function App() {
         open={cartOpen}
         cart={cart}
         products={products}
+        pendingOrder={pendingOrder}
+        whatsapp={settings.whatsapp}
+        onDismissPendingOrder={handleDismissPendingOrder}
         onClose={() => setCartOpen(false)}
         onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={handleRemoveFromCart}
@@ -503,8 +523,47 @@ export default function App() {
         products={products}
         settings={settings}
         onClose={() => setCheckoutOpen(false)}
+        onDismissPendingOrder={handleDismissPendingOrder}
         onConfirmOrder={handleConfirmOrder}
       />
+
+      {/* Slim persistent reminder bar if customer closed checkout before sending WhatsApp */}
+      {pendingOrder && !cartOpen && !checkoutOpen && activeView === 'store' && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1F8A4C] bg-[#EDF7F0] px-4 py-2.5 shadow-lg">
+          <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-[#14532D]">
+                Pedido {pendingOrder.orderNumber} sin enviar por WhatsApp
+              </p>
+              <p className="hidden truncate text-xs text-[#1F3A2A] sm:block">
+                Envía el mensaje para recibir tu número de cuenta bancaria.
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <a
+                href={buildWhatsappUrl(
+                  settings.whatsapp,
+                  buildOrderWhatsappMessage(pendingOrder)
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1F8A4C] px-4 text-sm font-bold text-white hover:bg-[#17703D]"
+              >
+                <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Enviar ahora</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleDismissPendingOrder}
+                aria-label="Ya envié el mensaje, ocultar aviso"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#365D45] hover:bg-[#DCECE1]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

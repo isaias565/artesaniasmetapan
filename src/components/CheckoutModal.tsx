@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, MessageCircle, X } from 'lucide-react';
+import { Check, CheckCircle2, Copy, MessageCircle, X } from 'lucide-react';
 import { EL_SALVADOR_DEPARTMENTS } from '../data/defaults';
 import {
   buildOrderWhatsappMessage,
@@ -14,6 +14,7 @@ interface CheckoutModalProps {
   products: Product[];
   settings: StoreSettings;
   onClose: () => void;
+  onDismissPendingOrder: () => void;
   onConfirmOrder: (
     orderData: Omit<Order, 'id' | 'orderNumber' | 'createdAt' | 'status'>
   ) => Promise<Order>;
@@ -25,6 +26,7 @@ export function CheckoutModal({
   products,
   settings,
   onClose,
+  onDismissPendingOrder,
   onConfirmOrder,
 }: CheckoutModalProps) {
   const activeCarriers = settings.carriers.filter((c) => c.active);
@@ -39,6 +41,8 @@ export function CheckoutModal({
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [copiedMsg, setCopiedMsg] = useState(false);
+  const [waTapped, setWaTapped] = useState(false);
 
   if (!open) return null;
 
@@ -119,7 +123,24 @@ export function CheckoutModal({
   const handleResetAndClose = () => {
     setConfirmedOrder(null);
     setError('');
+    setCopiedMsg(false);
+    setWaTapped(false);
     onClose();
+  };
+
+  const handleMarkSentAndClose = () => {
+    onDismissPendingOrder();
+    handleResetAndClose();
+  };
+
+  const handleCopyMessage = async (order: Order) => {
+    try {
+      await navigator.clipboard.writeText(buildOrderWhatsappMessage(order));
+      setCopiedMsg(true);
+      window.setTimeout(() => setCopiedMsg(false), 2000);
+    } catch {
+      setCopiedMsg(false);
+    }
   };
 
   return (
@@ -128,7 +149,7 @@ export function CheckoutModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-title"
-      onClick={handleResetAndClose}
+      onClick={confirmedOrder ? undefined : handleResetAndClose}
     >
       <div
         className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#E4E2DC] bg-[#FBFAF7]"
@@ -183,7 +204,7 @@ export function CheckoutModal({
                 </p>
               </div>
 
-              {/* Large, unmistakable WhatsApp CTA */}
+              {/* Large, unmistakable direct WhatsApp link (never blocked by popup blockers) */}
               <a
                 href={buildWhatsappUrl(
                   settings.whatsapp,
@@ -191,14 +212,33 @@ export function CheckoutModal({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex min-h-[64px] w-full items-center justify-center gap-3 rounded-xl bg-[#1F8A4C] px-6 py-4 text-lg font-bold text-white shadow-md transition-colors hover:bg-[#17703D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F8A4C] focus-visible:ring-offset-2 sm:text-xl"
+                onClick={() => setWaTapped(true)}
+                className="mt-5 inline-flex min-h-[68px] w-full items-center justify-center gap-3 rounded-xl bg-[#1F8A4C] px-6 py-4 text-lg font-bold text-white shadow-md transition-colors hover:bg-[#17703D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F8A4C] focus-visible:ring-offset-2 sm:text-xl"
               >
                 <MessageCircle className="h-7 w-7 shrink-0" aria-hidden="true" />
-                <span>Enviar mensaje por WhatsApp</span>
+                <span>Abrir WhatsApp y enviar pedido</span>
               </a>
 
+              <button
+                type="button"
+                onClick={() => void handleCopyMessage(confirmedOrder)}
+                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D8D5CD] bg-[#FFFFFF] px-4 text-sm font-semibold text-[#2A2B28] transition-colors hover:border-[#53685A] hover:text-[#53685A]"
+              >
+                {copiedMsg ? (
+                  <>
+                    <Check className="h-4 w-4 text-[#1F8A4C]" aria-hidden="true" />
+                    <span>Mensaje copiado para pegar en WhatsApp</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <span>Copiar mensaje del pedido</span>
+                  </>
+                )}
+              </button>
+
               {/* Readable order summary */}
-              <div className="mt-6 w-full rounded-xl border border-[#E4E2DC] bg-[#F6F5F1] p-5 text-left">
+              <div className="mt-5 w-full rounded-xl border border-[#E4E2DC] bg-[#F6F5F1] p-5 text-left">
                 <div className="flex items-center justify-between border-b border-[#E4E2DC] pb-3 text-base sm:text-lg">
                   <span className="font-medium text-[#66645E]">Total de productos</span>
                   <span className="tabular-nums text-xl font-bold text-[#2A2B28]">
@@ -217,13 +257,30 @@ export function CheckoutModal({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleResetAndClose}
-                className="mt-5 inline-flex h-11 items-center justify-center rounded-lg border border-[#D8D5CD] bg-[#FFFFFF] px-6 text-sm font-semibold text-[#2A2B28] transition-colors hover:border-[#53685A] hover:text-[#53685A] sm:text-base"
-              >
-                Volver a la tienda
-              </button>
+              <div className="mt-5 flex w-full flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={handleMarkSentAndClose}
+                  className={`inline-flex h-11 flex-1 items-center justify-center rounded-lg px-5 text-sm font-semibold transition-colors ${
+                    waTapped
+                      ? 'bg-[#53685A] text-[#FBFAF7] hover:bg-[#435449]'
+                      : 'border border-[#D8D5CD] bg-[#FFFFFF] text-[#2A2B28] hover:border-[#53685A]'
+                  }`}
+                >
+                  Ya envié mi mensaje por WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetAndClose}
+                  className="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-medium text-[#66645E] hover:text-[#2A2B28]"
+                >
+                  Enviar después
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-[#66645E]">
+                Si cierras ahora, tu pedido quedará guardado en el carrito para enviarlo cuando
+                gustes.
+              </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">

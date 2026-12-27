@@ -1,14 +1,21 @@
 import { useMemo, useState } from 'react';
-import { Check, Minus, Plus, Trash2, X } from 'lucide-react';
+import { Check, MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
 import { getSuggestedProducts } from '../lib/recommendations';
-import { formatCurrency } from '../lib/whatsapp';
-import type { CartItem, Product } from '../types/store';
+import {
+  buildOrderWhatsappMessage,
+  buildWhatsappUrl,
+  formatCurrency,
+} from '../lib/whatsapp';
+import type { CartItem, Order, Product } from '../types/store';
 import { ArtisanImage } from './ArtisanImage';
 
 interface CartDrawerProps {
   open: boolean;
   cart: CartItem[];
   products: Product[];
+  pendingOrder: Order | null;
+  whatsapp: string;
+  onDismissPendingOrder: () => void;
   onClose: () => void;
   onUpdateQuantity: (productId: string, quantity: number) => void;
   onRemoveItem: (productId: string) => void;
@@ -21,6 +28,9 @@ export function CartDrawer({
   open,
   cart,
   products,
+  pendingOrder,
+  whatsapp,
+  onDismissPendingOrder,
   onClose,
   onUpdateQuantity,
   onRemoveItem,
@@ -88,6 +98,34 @@ export function CartDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
+          {pendingOrder && (
+            <div className="mb-5 rounded-2xl border-2 border-[#1F8A4C] bg-[#EDF7F0] p-4">
+              <p className="text-base font-bold text-[#14532D]">
+                ¡Falta enviar tu pedido {pendingOrder.orderNumber}!
+              </p>
+              <p className="mt-1 text-sm leading-snug text-[#1F3A2A]">
+                Para confirmar tu pedido y recibir el número de cuenta bancaria (Transfer365),
+                envía el mensaje por WhatsApp.
+              </p>
+              <a
+                href={buildWhatsappUrl(whatsapp, buildOrderWhatsappMessage(pendingOrder))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#1F8A4C] px-4 py-3 text-base font-bold text-white shadow-sm transition-colors hover:bg-[#17703D]"
+              >
+                <MessageCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>Enviar pedido por WhatsApp</span>
+              </a>
+              <button
+                type="button"
+                onClick={onDismissPendingOrder}
+                className="mt-2 inline-flex h-8 w-full items-center justify-center text-xs font-medium text-[#365D45] underline decoration-[#98C5A8] underline-offset-2 hover:text-[#14532D]"
+              >
+                Ya envié mi mensaje (ocultar aviso)
+              </button>
+            </div>
+          )}
+
           {entries.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <p className="font-display text-2xl text-[#2A2B28]">Tu carrito está vacío</p>
