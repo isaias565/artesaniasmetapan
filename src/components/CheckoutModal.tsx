@@ -137,55 +137,53 @@ export function CheckoutModal({
         <div className="flex items-center justify-between border-b border-[#E4E2DC] px-5 py-4 sm:px-6">
           <h2
             id="checkout-title"
-            className="font-display text-2xl font-semibold text-[#2A2B28]"
+            className="font-display text-2xl font-semibold text-[#2A2B28] sm:text-3xl"
           >
-            {confirmedOrder ? 'Pedido registrado' : 'Finalizar pedido'}
+            {confirmedOrder ? 'Último paso para confirmar' : 'Finalizar pedido'}
           </h2>
           <button
             type="button"
             onClick={handleResetAndClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#66645E] hover:bg-[#ECEAE3] hover:text-[#2A2B28]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#66645E] hover:bg-[#ECEAE3] hover:text-[#2A2B28]"
             aria-label="Cerrar ventana"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
           {confirmedOrder ? (
-            <div className="mx-auto flex max-w-lg flex-col items-center py-4 text-center">
-              <CheckCircle2 className="h-12 w-12 text-[#53685A]" aria-hidden="true" />
-              <h3 className="mt-3 font-display text-3xl font-semibold text-[#2A2B28]">
-                Gracias, {confirmedOrder.customerName.split(' ')[0]}
+            <div className="mx-auto flex max-w-xl flex-col items-center py-2 text-center">
+              <CheckCircle2 className="h-14 w-14 text-[#1F8A4C]" aria-hidden="true" />
+              <h3 className="mt-3 font-display text-3xl font-semibold text-[#2A2B28] sm:text-4xl">
+                ¡Gracias, {confirmedOrder.customerName.split(' ')[0]}!
               </h3>
-              <p className="mt-1.5 text-sm text-[#66645E]">
-                Tu pedido{' '}
-                <strong className="tabular-nums text-[#2A2B28]">
-                  {confirmedOrder.orderNumber}
-                </strong>{' '}
-                ha sido guardado.
-              </p>
 
-              <div className="mt-6 w-full rounded-xl border border-[#E4E2DC] bg-[#F6F5F1] p-4 text-left text-sm">
-                <div className="flex justify-between border-b border-[#E4E2DC] pb-2">
-                  <span className="text-[#66645E]">Subtotal de artesanías</span>
-                  <span className="tabular-nums font-semibold text-[#2A2B28]">
-                    {formatCurrency(confirmedOrder.subtotal)}
-                  </span>
-                </div>
-                <div className="mt-2 space-y-1 text-[#66645E]">
-                  <p>
-                    <strong className="font-medium text-[#2A2B28]">Pago:</strong> Transferencia por
-                    banco (Transfer365) — te enviaremos los números de cuenta por WhatsApp.
-                  </p>
-                  <p>
-                    <strong className="font-medium text-[#2A2B28]">Entrega:</strong>{' '}
-                    {confirmedOrder.carrierName}
-                  </p>
-                  <p className="text-xs">{confirmedOrder.shippingNote}</p>
-                </div>
+              {/* Large, high-contrast instruction box */}
+              <div className="mt-5 w-full rounded-2xl border-2 border-[#53685A] bg-[#EAEEE9] p-5 text-center sm:p-6">
+                <p className="text-lg font-bold text-[#2E4234] sm:text-2xl">
+                  Pedido{' '}
+                  <span className="tabular-nums underline decoration-[#53685A] underline-offset-4">
+                    {confirmedOrder.orderNumber}
+                  </span>{' '}
+                  registrado
+                </p>
+                <p className="mt-3 text-base leading-relaxed font-medium text-[#2A2B28] sm:text-lg">
+                  Para que tu pedido quede{' '}
+                  <strong className="font-bold">debidamente confirmado</strong>,{' '}
+                  <strong className="font-bold text-[#1F5C3A]">
+                    envía este mensaje por WhatsApp
+                  </strong>
+                  . Te atenderemos rápidamente y te enviaremos el{' '}
+                  <strong className="font-bold">número de cuenta de banco</strong> para que
+                  realices tu pago.
+                </p>
+                <p className="mt-2.5 text-sm font-medium text-[#435449] sm:text-base">
+                  Transferencia gratis desde cualquier banco por Transfer365.
+                </p>
               </div>
 
+              {/* Large, unmistakable WhatsApp CTA */}
               <a
                 href={buildWhatsappUrl(
                   settings.whatsapp,
@@ -193,16 +191,36 @@ export function CheckoutModal({
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#53685A] px-5 text-sm font-medium text-[#FBFAF7] transition-colors hover:bg-[#435449]"
+                className="mt-5 inline-flex min-h-[64px] w-full items-center justify-center gap-3 rounded-xl bg-[#1F8A4C] px-6 py-4 text-lg font-bold text-white shadow-md transition-colors hover:bg-[#17703D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F8A4C] focus-visible:ring-offset-2 sm:text-xl"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                <span>Enviar pedido y comprobante por WhatsApp</span>
+                <MessageCircle className="h-7 w-7 shrink-0" aria-hidden="true" />
+                <span>Enviar mensaje por WhatsApp</span>
               </a>
+
+              {/* Readable order summary */}
+              <div className="mt-6 w-full rounded-xl border border-[#E4E2DC] bg-[#F6F5F1] p-5 text-left">
+                <div className="flex items-center justify-between border-b border-[#E4E2DC] pb-3 text-base sm:text-lg">
+                  <span className="font-medium text-[#66645E]">Total de productos</span>
+                  <span className="tabular-nums text-xl font-bold text-[#2A2B28]">
+                    {formatCurrency(confirmedOrder.subtotal)}
+                  </span>
+                </div>
+                <div className="mt-3 space-y-2 text-sm text-[#66645E] sm:text-base">
+                  <p>
+                    <strong className="font-semibold text-[#2A2B28]">Entrega:</strong>{' '}
+                    {confirmedOrder.carrierName}
+                  </p>
+                  <p>
+                    <strong className="font-semibold text-[#2A2B28]">Envío:</strong>{' '}
+                    {confirmedOrder.shippingNote}
+                  </p>
+                </div>
+              </div>
 
               <button
                 type="button"
                 onClick={handleResetAndClose}
-                className="mt-3 inline-flex h-10 items-center justify-center px-4 text-sm font-medium text-[#66645E] hover:text-[#2A2B28]"
+                className="mt-5 inline-flex h-11 items-center justify-center rounded-lg border border-[#D8D5CD] bg-[#FFFFFF] px-6 text-sm font-semibold text-[#2A2B28] transition-colors hover:border-[#53685A] hover:text-[#53685A] sm:text-base"
               >
                 Volver a la tienda
               </button>
