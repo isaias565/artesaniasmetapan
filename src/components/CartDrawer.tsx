@@ -1,4 +1,6 @@
-import { Minus, Plus, Trash2, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Check, Minus, Plus, Trash2, X } from 'lucide-react';
+import { getSuggestedProducts } from '../lib/recommendations';
 import { formatCurrency } from '../lib/whatsapp';
 import type { CartItem, Product } from '../types/store';
 import { ArtisanImage } from './ArtisanImage';
@@ -10,6 +12,8 @@ interface CartDrawerProps {
   onClose: () => void;
   onUpdateQuantity: (productId: string, quantity: number) => void;
   onRemoveItem: (productId: string) => void;
+  onAddSuggested: (product: Product) => void;
+  onSelectProduct: (product: Product) => void;
   onProceedToCheckout: () => void;
 }
 
@@ -20,22 +24,44 @@ export function CartDrawer({
   onClose,
   onUpdateQuantity,
   onRemoveItem,
+  onAddSuggested,
+  onSelectProduct,
   onProceedToCheckout,
 }: CartDrawerProps) {
-  if (!open) return null;
+  const [addedId, setAddedId] = useState<string | null>(null);
 
-  const entries = cart
-    .map((item) => {
-      const product = products.find((p) => p.id === item.productId);
-      if (!product) return null;
-      return { item, product };
-    })
-    .filter((entry): entry is { item: CartItem; product: Product } => entry !== null);
+  const entries = useMemo(
+    () =>
+      cart
+        .map((item) => {
+          const product = products.find((p) => p.id === item.productId);
+          if (!product) return null;
+          return { item, product };
+        })
+        .filter((entry): entry is { item: CartItem; product: Product } => entry !== null),
+    [cart, products]
+  );
+
+  const suggestedProducts = useMemo(() => {
+    const cartIds = entries.map((e) => e.product.id);
+    const cartCategories = entries.map((e) => e.product.category);
+    return getSuggestedProducts(products, cartIds, cartCategories, 4);
+  }, [products, entries]);
+
+  if (!open) return null;
 
   const subtotal = entries.reduce(
     (sum, { item, product }) => sum + product.price * item.quantity,
     0
   );
+
+  const handleQuickAdd = (product: Product) => {
+    onAddSuggested(product);
+    setAddedId(product.id);
+    window.setTimeout(() => {
+      setAddedId((current) => (current === product.id ? null : current));
+    }, 1000);
+  };
 
   return (
     <div
@@ -77,75 +103,143 @@ export function CartDrawer({
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-[#E4E2DC]">
-              {entries.map(({ item, product }) => (
-                <li key={product.id} className="flex gap-4 py-4">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-[#E4E2DC] bg-[#ECEAE3]">
-                    <ArtisanImage
-                      src={product.imageUrl}
-                      alt={product.name}
-                      focus={product.imageFocus}
-                      fallbackTitle={product.name}
-                    />
-                  </div>
-
-                  <div className="flex flex-1 flex-col">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-display text-lg leading-snug font-semibold text-[#2A2B28]">
-                          {product.name}
-                        </h3>
-                        <p className="text-xs text-[#66645E]">{product.category}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => onRemoveItem(product.id)}
-                        className="rounded-md p-1 text-[#8A877F] hover:bg-[#ECEAE3] hover:text-[#2A2B28]"
-                        aria-label={`Eliminar ${product.name}`}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+            <>
+              <ul className="divide-y divide-[#E4E2DC]">
+                {entries.map(({ item, product }) => (
+                  <li key={product.id} className="flex gap-4 py-4">
+                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-[#E4E2DC] bg-[#ECEAE3]">
+                      <ArtisanImage
+                        src={product.imageUrl}
+                        alt={product.name}
+                        focus={product.imageFocus}
+                        fallbackTitle={product.name}
+                      />
                     </div>
 
-                    <div className="mt-auto flex items-center justify-between pt-3">
-                      <div className="flex items-center gap-2 rounded-md border border-[#E4E2DC] bg-[#F6F5F1] px-1.5 py-1">
+                    <div className="flex flex-1 flex-col">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <h3 className="font-display text-lg leading-snug font-semibold text-[#2A2B28]">
+                            {product.name}
+                          </h3>
+                          <p className="text-xs text-[#66645E]">{product.category}</p>
+                        </div>
                         <button
                           type="button"
-                          onClick={() => onUpdateQuantity(product.id, item.quantity - 1)}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2A2B28] hover:bg-[#ECEAE3]"
-                          aria-label="Restar uno"
+                          onClick={() => onRemoveItem(product.id)}
+                          className="rounded-md p-1 text-[#8A877F] hover:bg-[#ECEAE3] hover:text-[#2A2B28]"
+                          aria-label={`Eliminar ${product.name}`}
                         >
-                          <Minus className="h-3 w-3" />
+                          <Trash2 className="h-4 w-4" />
                         </button>
-                        <span className="w-5 text-center tabular-nums text-xs font-medium">
-                          {item.quantity}
+                      </div>
+
+                      <div className="mt-auto flex items-center justify-between pt-3">
+                        <div className="flex items-center gap-2 rounded-md border border-[#E4E2DC] bg-[#F6F5F1] px-1.5 py-1">
+                          <button
+                            type="button"
+                            onClick={() => onUpdateQuantity(product.id, item.quantity - 1)}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2A2B28] hover:bg-[#ECEAE3]"
+                            aria-label="Restar uno"
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+                          <span className="w-5 text-center tabular-nums text-xs font-medium">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={item.quantity >= product.stock}
+                            onClick={() => onUpdateQuantity(product.id, item.quantity + 1)}
+                            className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2A2B28] hover:bg-[#ECEAE3] disabled:opacity-40"
+                            aria-label="Sumar uno"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+
+                        <span className="tabular-nums text-sm font-semibold text-[#2A2B28]">
+                          {formatCurrency(product.price * item.quantity)}
                         </span>
-                        <button
-                          type="button"
-                          disabled={item.quantity >= product.stock}
-                          onClick={() => onUpdateQuantity(product.id, item.quantity + 1)}
-                          className="inline-flex h-6 w-6 items-center justify-center rounded text-[#2A2B28] hover:bg-[#ECEAE3] disabled:opacity-40"
-                          aria-label="Sumar uno"
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
                       </div>
-
-                      <span className="tabular-nums text-sm font-semibold text-[#2A2B28]">
-                        {formatCurrency(product.price * item.quantity)}
-                      </span>
                     </div>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Cross-sell prompt & suggestions */}
+              {suggestedProducts.length > 0 && (
+                <div className="mt-6 border-t border-[#E4E2DC] pt-5">
+                  <p className="font-display text-xl font-semibold text-[#2A2B28]">
+                    ¿Te gustaría agregar algo más?
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#66645E]">
+                    Otros compradores también agregaron estos estilos
+                  </p>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
+                    {suggestedProducts.map((product) => {
+                      const justAdded = addedId === product.id;
+                      return (
+                        <div
+                          key={product.id}
+                          className="flex flex-col overflow-hidden rounded-xl border border-[#E4E2DC] bg-[#FFFFFF]"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onSelectProduct(product)}
+                            className="group block text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#53685A]"
+                          >
+                            <div className="aspect-square w-full overflow-hidden bg-[#ECEAE3]">
+                              <ArtisanImage
+                                src={product.imageUrl}
+                                alt={product.name}
+                                focus={product.imageFocus}
+                                fallbackTitle={product.name}
+                                className="transition-transform duration-300 group-hover:scale-[1.04]"
+                              />
+                            </div>
+                            <p className="line-clamp-2 px-2.5 pt-2 font-display text-sm leading-tight font-semibold text-[#2A2B28]">
+                              {product.name}
+                            </p>
+                          </button>
+
+                          <div className="mt-auto flex items-center justify-between gap-1 px-2.5 pb-2.5 pt-2">
+                            <span className="tabular-nums text-xs font-semibold text-[#53685A]">
+                              {formatCurrency(product.price)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleQuickAdd(product)}
+                              aria-label={`Agregar ${product.name} al carrito`}
+                              className={`inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium transition-colors ${
+                                justAdded
+                                  ? 'bg-[#53685A] text-[#FBFAF7]'
+                                  : 'border border-[#D8D5CD] bg-[#FBFAF7] text-[#2A2B28] hover:border-[#53685A] hover:text-[#53685A]'
+                              }`}
+                            >
+                              {justAdded ? (
+                                <Check className="h-3 w-3" aria-hidden="true" />
+                              ) : (
+                                <Plus className="h-3 w-3" aria-hidden="true" />
+                              )}
+                              <span>{justAdded ? 'Listo' : 'Agregar'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
-                </li>
-              ))}
-            </ul>
+                </div>
+              )}
+            </>
           )}
         </div>
 
         {entries.length > 0 && (
           <div className="border-t border-[#E4E2DC] bg-[#F6F5F1] p-5">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-[#66645E]">Subtotal de artesanías</span>
+              <span className="text-[#66645E]">Subtotal de productos</span>
               <span className="tabular-nums text-lg font-semibold text-[#2A2B28]">
                 {formatCurrency(subtotal)}
               </span>

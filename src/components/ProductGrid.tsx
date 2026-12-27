@@ -12,7 +12,8 @@ import { formatCurrency } from '../lib/whatsapp';
 import type { CategoryItem, Product } from '../types/store';
 import { ArtisanImage } from './ArtisanImage';
 
-const PAGE_SIZE = 8;
+const HOME_PAGE_SIZE = 8;
+const CATEGORY_PAGE_SIZE = 25;
 
 interface ProductGridProps {
   products: Product[];
@@ -97,7 +98,10 @@ export function ProductGrid({
     });
   }, [activeProducts, selectedCategory, query]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const isHomeCatalog = selectedCategory === 'Todas' && query.trim() === '';
+  const pageSize = isHomeCatalog ? HOME_PAGE_SIZE : CATEGORY_PAGE_SIZE;
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
 
   useEffect(() => {
@@ -107,13 +111,12 @@ export function ProductGrid({
   }, [currentPage, totalPages]);
 
   const pageItems = useMemo(() => {
-    const start = (safePage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [filtered, safePage]);
+    const start = (safePage - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, safePage, pageSize]);
 
-  const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(safePage * PAGE_SIZE, filtered.length);
-  const isHomeCatalog = selectedCategory === 'Todas' && query.trim() === '';
+  const rangeStart = filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(safePage * pageSize, filtered.length);
 
   const pageNumbers = useMemo(() => {
     if (totalPages <= 5) {
@@ -406,66 +409,66 @@ export function ProductGrid({
               })}
             </div>
 
-            {/* Clean Pagination Bar */}
+            {/* Clean Prominent Pagination Bar */}
             {totalPages > 1 && (
               <nav
                 aria-label="Páginas del catálogo"
-                className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#E4E2DC] pt-6 sm:flex-row"
+                className="mt-12 flex flex-col items-center gap-5 border-t border-[#E4E2DC] pt-8"
               >
-                <p className="tabular-nums text-xs text-[#66645E] sm:text-sm">
-                  Página <strong className="font-semibold text-[#2A2B28]">{safePage}</strong> de{' '}
-                  {totalPages} · {filtered.length} productos en total
-                </p>
-
-                <div className="flex items-center gap-1.5">
+                <div className="flex w-full max-w-xl flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
                   <button
                     type="button"
                     disabled={safePage === 1}
                     onClick={() => handlePageChange(safePage - 1)}
-                    className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-[#D8D5CD] bg-[#FBFAF7] px-3 text-xs font-medium text-[#2A2B28] transition-colors hover:border-[#53685A] hover:text-[#53685A] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#D8D5CD] bg-[#FBFAF7] px-5 text-sm font-semibold text-[#2A2B28] transition-colors hover:border-[#53685A] hover:text-[#53685A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53685A] disabled:cursor-not-allowed disabled:opacity-40 sm:text-base"
                   >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    <span>Anterior</span>
+                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                    <span>Página anterior</span>
                   </button>
-
-                  <div className="flex items-center gap-1">
-                    {pageNumbers.map((item, idx) =>
-                      item === 'ellipsis' ? (
-                        <span
-                          key={`ellipsis-${idx}`}
-                          className="px-1.5 text-sm text-[#8A877F]"
-                          aria-hidden="true"
-                        >
-                          …
-                        </span>
-                      ) : (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => handlePageChange(item)}
-                          aria-current={item === safePage ? 'page' : undefined}
-                          className={`inline-flex h-10 min-w-10 items-center justify-center rounded-lg px-2.5 tabular-nums text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53685A] ${
-                            item === safePage
-                              ? 'bg-[#53685A] text-[#FBFAF7]'
-                              : 'border border-transparent text-[#66645E] hover:border-[#E4E2DC] hover:bg-[#FBFAF7] hover:text-[#2A2B28]'
-                          }`}
-                        >
-                          {item}
-                        </button>
-                      )
-                    )}
-                  </div>
 
                   <button
                     type="button"
                     disabled={safePage === totalPages}
                     onClick={() => handlePageChange(safePage + 1)}
-                    className="inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-lg border border-[#D8D5CD] bg-[#FBFAF7] px-3 text-xs font-medium text-[#2A2B28] transition-colors hover:border-[#53685A] hover:text-[#53685A] disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
+                    className="inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#53685A] px-6 text-sm font-semibold text-[#FBFAF7] shadow-sm transition-colors hover:bg-[#435449] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53685A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F6F5F1] disabled:cursor-not-allowed disabled:bg-[#ECEAE3] disabled:text-[#8A877F] disabled:shadow-none sm:text-base"
                   >
-                    <span>Siguiente</span>
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                    <span>Siguiente página</span>
+                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {pageNumbers.map((item, idx) =>
+                    item === 'ellipsis' ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-1.5 text-sm text-[#8A877F]"
+                        aria-hidden="true"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handlePageChange(item)}
+                        aria-current={item === safePage ? 'page' : undefined}
+                        className={`inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-3 tabular-nums text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#53685A] ${
+                          item === safePage
+                            ? 'bg-[#2A2B28] text-[#FBFAF7]'
+                            : 'border border-[#E4E2DC] bg-[#FBFAF7] text-[#66645E] hover:border-[#53685A] hover:text-[#2A2B28]'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    )
+                  )}
+                </div>
+
+                <p className="tabular-nums text-xs text-[#66645E] sm:text-sm">
+                  Página <strong className="font-semibold text-[#2A2B28]">{safePage}</strong> de{' '}
+                  {totalPages} · Mostrando {rangeStart}–{rangeEnd} de {filtered.length} productos
+                </p>
               </nav>
             )}
           </>

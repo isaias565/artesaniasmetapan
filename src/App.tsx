@@ -471,9 +471,11 @@ export default function App() {
       {selectedProduct && (
         <ProductModal
           product={selectedProduct}
+          allProducts={products}
           whatsapp={settings.whatsapp}
           onClose={() => setSelectedProduct(null)}
           onAddToCart={handleAddToCart}
+          onSelectProduct={(nextProduct) => setSelectedProduct(nextProduct)}
         />
       )}
 
@@ -484,6 +486,11 @@ export default function App() {
         onClose={() => setCartOpen(false)}
         onUpdateQuantity={handleUpdateCartQuantity}
         onRemoveItem={handleRemoveFromCart}
+        onAddSuggested={(product) => handleAddToCart(product, 1)}
+        onSelectProduct={(product) => {
+          setCartOpen(false);
+          setSelectedProduct(product);
+        }}
         onProceedToCheckout={() => {
           setCartOpen(false);
           setCheckoutOpen(true);
