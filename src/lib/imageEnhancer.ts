@@ -65,7 +65,7 @@ export const PHOTO_PRESETS: Array<{
   {
     id: 'portrait',
     label: 'Enfoque producto',
-    hint: 'Desenfoca orillas y destaca la pieza',
+    hint: 'Desenfoca orillas y destaca el producto',
     patch: {
       blurStrength: 58,
       focusRadius: 0.42,

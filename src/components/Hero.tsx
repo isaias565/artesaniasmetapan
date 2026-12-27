@@ -11,7 +11,7 @@ interface HeroProps {
 export function Hero({ whatsapp, onExploreCatalog }: HeroProps) {
   const whatsappUrl = buildWhatsappUrl(
     whatsapp,
-    'Hola, Artesanías de Metapán, El Salvador (Catálogo Lipita). Me gustaría conocer las piezas disponibles.'
+    'Hola, Artesanías de Metapán, El Salvador (Catálogo Lipita). Me gustaría conocer los productos y estilos disponibles.'
   );
 
   return (

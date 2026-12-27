@@ -10,6 +10,7 @@ import {
 } from 'firebase/auth';
 import { AdminPanel } from './components/AdminPanel';
 import { CartDrawer } from './components/CartDrawer';
+import { CatalogStructuredData } from './components/CatalogStructuredData';
 import { CheckoutModal } from './components/CheckoutModal';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
@@ -402,6 +403,11 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F6F5F1] text-[#2A2B28]">
+      <CatalogStructuredData
+        products={products}
+        categories={categories}
+        settings={settings}
+      />
       <Header
         storeName={settings.storeName}
         cartCount={cartCount}

@@ -24,8 +24,8 @@ export function ShippingAndLocation({ settings }: ShippingAndLocationProps) {
             Envíos y pagos
           </h2>
           <p className="mt-2 text-sm text-[#66645E] sm:text-base">
-            Las piezas se reservan y pagan por transferencia bancaria. El transporte hacia tu
-            municipio se paga al recibir el producto.
+            Los productos se reservan y pagan por transferencia bancaria. El transporte hacia tu
+            municipio se paga al recibir tu pedido.
           </p>
         </div>
 
@@ -69,8 +69,8 @@ export function ShippingAndLocation({ settings }: ShippingAndLocationProps) {
             Visítanos en Metapán
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#66645E] sm:text-base">
-            Te atendemos personalmente para que puedas conocer cada textura y elegir tus piezas
-            favoritas con tranquilidad.
+            Te atendemos personalmente para que puedas ver de cerca cada detalle y elegir tus
+            productos y estilos favoritos con tranquilidad.
           </p>
 
           <div className="mx-auto mt-8 grid max-w-xl grid-cols-1 gap-6 text-sm sm:grid-cols-2">

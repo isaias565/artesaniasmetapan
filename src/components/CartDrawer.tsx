@@ -73,7 +73,7 @@ export function CartDrawer({
                 onClick={onClose}
                 className="mt-6 inline-flex h-10 items-center rounded-lg border border-[#D8D5CD] px-5 text-sm font-medium text-[#2A2B28] hover:border-[#53685A]"
               >
-                Seguir viendo piezas
+                Seguir viendo productos
               </button>
             </div>
           ) : (

@@ -18,7 +18,7 @@ export function buildWhatsappUrl(phone: string, message: string): string {
 }
 
 export function buildProductInquiryMessage(product: Product): string {
-  return `Hola, Artesanías de Metapán, El Salvador (Catálogo Lipita). Me interesa la pieza "${product.name}" (${formatCurrency(
+  return `Hola, Artesanías de Metapán, El Salvador (Catálogo Lipita). Me interesa el producto "${product.name}" (${formatCurrency(
     product.price
   )}). ¿Sigue disponible?`;
 }

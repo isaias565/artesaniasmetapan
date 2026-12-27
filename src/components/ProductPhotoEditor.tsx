@@ -623,7 +623,7 @@ export function ProductPhotoEditor({
             </div>
             <div className="p-1.5">
               <p className="truncate text-[10px] font-medium text-[#2A2B28]">
-                {productName || 'Nombre de pieza'}
+                {productName || 'Nombre del producto'}
               </p>
               <p className="tabular-nums text-[10px] text-[#53685A]">{priceLabel}</p>
             </div>

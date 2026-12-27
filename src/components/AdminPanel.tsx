@@ -583,7 +583,7 @@ export function AdminPanel({
       price,
       stock,
       active: form.active,
-      description: form.description.trim() || 'Pieza artesanal elaborada en El Salvador.',
+      description: form.description.trim() || 'Producto artesanal elaborado en El Salvador.',
       materials: form.materials.trim(),
       dimensions: form.dimensions.trim(),
       imageUrl: form.imageUrl,
@@ -776,7 +776,7 @@ export function AdminPanel({
                 Base de datos Firebase lista para inicializar
               </p>
               <p className="text-xs text-[#435449]">
-                Carga las piezas iniciales (incluyendo tus fotos subidas), categorías,
+                Carga los productos iniciales (incluyendo tus fotos subidas), categorías,
                 transportistas de El Salvador y plantilla de cuentas bancarias con un clic.
               </p>
             </div>
@@ -829,7 +829,7 @@ export function AdminPanel({
                 await onImportProducts(missingImportProducts);
                 showNotice(
                   'ok',
-                  `${missingImportProducts.length} piezas nuevas agregadas a tu catálogo.`
+                  `${missingImportProducts.length} productos nuevos agregados a tu catálogo.`
                 );
               } catch {
                 showNotice('error', 'No se pudieron agregar las fotos nuevas.');
@@ -860,7 +860,7 @@ export function AdminPanel({
       {/* Calm KPI row */}
       <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="rounded-xl border border-[#E4E2DC] bg-[#FBFAF7] p-4">
-          <p className="text-xs text-[#66645E]">Piezas activas</p>
+          <p className="text-xs text-[#66645E]">Productos activos</p>
           <p className="mt-1 tabular-nums text-2xl font-semibold text-[#2A2B28]">
             {kpis.activeProducts}
           </p>
@@ -895,7 +895,7 @@ export function AdminPanel({
               </h2>
               {!isOwner && (
                 <p className="text-xs text-[#66645E]">
-                  Como Vendedor puedes publicar y editar piezas. Solo el dueño puede eliminarlas.
+                  Como Vendedor puedes publicar y editar productos. Solo el dueño puede eliminarlos.
                 </p>
               )}
             </div>
@@ -906,7 +906,7 @@ export function AdminPanel({
                 className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#53685A] px-4 text-sm font-medium text-[#FBFAF7] hover:bg-[#435449]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Nueva pieza</span>
+                <span>Nuevo producto</span>
               </button>
             )}
           </div>
@@ -942,7 +942,7 @@ export function AdminPanel({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <label className="block text-sm sm:col-span-2">
-                  <span className="mb-1 block text-xs text-[#66645E]">Nombre de la pieza</span>
+                  <span className="mb-1 block text-xs text-[#66645E]">Nombre del producto</span>
                   <input
                     type="text"
                     required
@@ -1061,7 +1061,7 @@ export function AdminPanel({
                   className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#53685A] px-5 text-sm font-medium text-[#FBFAF7] hover:bg-[#435449] disabled:opacity-60"
                 >
                   <Save className="h-4 w-4" aria-hidden="true" />
-                  <span>{busy ? 'Guardando...' : 'Guardar pieza'}</span>
+                  <span>{busy ? 'Guardando...' : 'Guardar producto'}</span>
                 </button>
               </div>
             </form>
@@ -1155,7 +1155,7 @@ export function AdminPanel({
                               onClick={async () => {
                                 await onDeleteProduct(product.id);
                                 setDeleteConfirmId(null);
-                                showNotice('ok', 'Pieza eliminada.');
+                                showNotice('ok', 'Producto eliminado.');
                               }}
                               className="h-9 rounded-lg bg-[#8A3B2E] px-2.5 text-xs font-medium text-white"
                             >
@@ -1289,7 +1289,7 @@ export function AdminPanel({
 
                     <div className="mt-3 grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
                       <div>
-                        <p className="text-xs font-medium text-[#66645E]">Piezas</p>
+                        <p className="text-xs font-medium text-[#66645E]">Productos</p>
                         <ul className="mt-1 space-y-1 text-[#2A2B28]">
                           {order.items.map((item) => (
                             <li key={item.productId} className="flex justify-between gap-2">
